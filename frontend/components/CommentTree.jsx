@@ -38,10 +38,13 @@ function LazyMount({ children, estimatedHeight = ESTIMATED_ROW_HEIGHT }) {
 
 export function CommentTree() {
   const { store } = useCommentsContext();
-  const rootIds = useSyncExternalStore(
-    useCallback((cb) => store.subscribeRoots(cb), [store]),
-    () => store.getRootIds()
-  );
+const getRootSnapshot = useCallback(() => store.getRootIds(), [store]);
+
+const rootIds = useSyncExternalStore(
+  useCallback((cb) => store.subscribeRoots(cb), [store]),
+  getRootSnapshot,
+  getRootSnapshot
+);
   const [loadingMore, setLoadingMore] = useState(false);
   const [initialLoading, setInitialLoading] = useState(true);
   const [hasMore, setHasMore] = useState(true);

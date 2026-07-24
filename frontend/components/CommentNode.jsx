@@ -24,14 +24,21 @@ function CommentNodeImpl({ id, depth }) {
 
   // Scoped subscriptions: THIS is what guarantees a WebSocket event for one
   // comment only re-renders that comment's node, not the whole tree.
-  const comment = useSyncExternalStore(
-    useCallback((cb) => store.subscribeNode(id, cb), [store, id]),
-    () => store.getNode(id)
-  );
-  const childIds = useSyncExternalStore(
-    useCallback((cb) => store.subscribeChildren(id, cb), [store, id]),
-    () => store.getChildren(id)
-  );
+const getCommentSnapshot = useCallback(() => store.getNode(id), [store, id]);
+
+const comment = useSyncExternalStore(
+  useCallback((cb) => store.subscribeNode(id, cb), [store, id]),
+  getCommentSnapshot,
+  getCommentSnapshot
+);
+
+const getChildrenSnapshot = useCallback(() => store.getChildren(id), [store, id]);
+
+const childIds = useSyncExternalStore(
+  useCallback((cb) => store.subscribeChildren(id, cb), [store, id]),
+  getChildrenSnapshot,
+  getChildrenSnapshot
+);
   const searchState = useCommentsContext().searchState;
 
   const forceExpand = searchState.expandIds.has(id) || searchState.matchIds.has(id);
